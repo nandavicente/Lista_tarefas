@@ -18,6 +18,28 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   final DatabaseHelper _databaseHelper = DatabaseHelper();
   bool _isEditing = false;
 
+  // Novos campos para categoria e prioridade
+  String? _selectedCategoria;
+  int? _selectedPrioridade;
+
+  // Listas de opções
+  final List<String> _categorias = [
+    'Trabalho',
+    'Pessoal',
+    'Estudos',
+    'Compras',
+    'Saúde',
+    'Casa',
+    'Lazer',
+    'Outros',
+  ];
+
+  final List<Map<String, dynamic>> _prioridades = [
+    {'value': 0, 'label': 'Baixa', 'color': Colors.green},
+    {'value': 1, 'label': 'Média', 'color': Colors.orange},
+    {'value': 2, 'label': 'Alta', 'color': Colors.red},
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -25,6 +47,8 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       _isEditing = true;
       _tituloController.text = widget.tarefa!.titulo;
       _descricaoController.text = widget.tarefa!.descricao ?? '';
+      _selectedCategoria = widget.tarefa!.categoria;
+      _selectedPrioridade = widget.tarefa!.prioridade;
     }
   }
 
@@ -40,13 +64,15 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       final tarefa = Tarefa(
         id: _isEditing ? widget.tarefa!.id : null,
         titulo: _tituloController.text.trim(),
-        descricao: _descricaoController.text.trim().isEmpty 
-            ? null 
+        descricao: _descricaoController.text.trim().isEmpty
+            ? null
             : _descricaoController.text.trim(),
         concluida: _isEditing ? widget.tarefa!.concluida : 0,
-        dataCriacao: _isEditing 
-            ? widget.tarefa!.dataCriacao 
+        dataCriacao: _isEditing
+            ? widget.tarefa!.dataCriacao
             : DateTime.now().toIso8601String(),
+        categoria: _selectedCategoria, // Novo campo
+        prioridade: _selectedPrioridade, // Novo campo
       );
 
       try {
@@ -58,8 +84,8 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(_isEditing 
-                ? 'Tarefa atualizada com sucesso!' 
+            content: Text(_isEditing
+                ? 'Tarefa atualizada com sucesso!'
                 : 'Tarefa criada com sucesso!'),
             backgroundColor: Colors.green,
           ),
@@ -75,6 +101,16 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
         );
       }
     }
+  }
+
+  String _getPrioridadeLabel(int? prioridade) {
+    if (prioridade == null) return 'Não definida';
+    return _prioridades.firstWhere((p) => p['value'] == prioridade)['label'];
+  }
+
+  Color _getPrioridadeColor(int? prioridade) {
+    if (prioridade == null) return Colors.grey;
+    return _prioridades.firstWhere((p) => p['value'] == prioridade)['color'];
   }
 
   @override
@@ -162,6 +198,99 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   ),
                 ),
               ),
+              SizedBox(height: 16),
+              // Nova seção para Categoria
+              Card(
+                child: Padding(
+                  padding: EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Categoria',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.green,
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      DropdownButtonFormField<String>(
+                        value: _selectedCategoria,
+                        decoration: InputDecoration(
+                          hintText: 'Selecione uma categoria',
+                          border: OutlineInputBorder(),
+                          prefixIcon: Icon(Icons.category),
+                        ),
+                        items: _categorias.map((String categoria) {
+                          return DropdownMenuItem<String>(
+                            value: categoria,
+                            child: Text(categoria),
+                          );
+                        }).toList(),
+                        onChanged: (String? newValue) {
+                          setState(() {
+                            _selectedCategoria = newValue;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(height: 16),
+              // Nova seção para Prioridade
+              Card(
+                child: Padding(
+                  padding: EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Prioridade',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.orange,
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      DropdownButtonFormField<int>(
+                        value: _selectedPrioridade,
+                        decoration: InputDecoration(
+                          hintText: 'Selecione a prioridade',
+                          border: OutlineInputBorder(),
+                          prefixIcon: Icon(Icons.priority_high),
+                        ),
+                        items: _prioridades.map((Map<String, dynamic> prioridade) {
+                          return DropdownMenuItem<int>(
+                            value: prioridade['value'],
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 12,
+                                  height: 12,
+                                  decoration: BoxDecoration(
+                                    color: prioridade['color'],
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                SizedBox(width: 8),
+                                Text(prioridade['label']),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (int? newValue) {
+                          setState(() {
+                            _selectedPrioridade = newValue;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               SizedBox(height: 24),
               ElevatedButton(
                 onPressed: _saveTarefa,
@@ -204,4 +333,3 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     );
   }
 }
-
