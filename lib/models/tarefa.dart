@@ -4,6 +4,8 @@ class Tarefa {
   String? descricao;
   int concluida;
   String dataCriacao;
+  String? categoria;
+  int? prioridade;
 
   Tarefa({
     this.id,
@@ -11,6 +13,8 @@ class Tarefa {
     this.descricao,
     required this.concluida,
     required this.dataCriacao,
+    this.categoria,
+    this.prioridade,
   });
 
   Map<String, dynamic> toMap() {
@@ -20,6 +24,8 @@ class Tarefa {
       'descricao': descricao,
       'concluida': concluida,
       'dataCriacao': dataCriacao,
+      'categoria': categoria,
+      'prioridade': prioridade,
     };
   }
 
@@ -30,8 +36,8 @@ class Tarefa {
       descricao: map['descricao'],
       concluida: map['concluida'],
       dataCriacao: map['dataCriacao'],
+      categoria: map['categoria'],
+      prioridade: map['prioridade'],
     );
   }
 }
-
-

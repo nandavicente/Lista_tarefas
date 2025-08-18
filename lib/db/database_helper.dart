@@ -22,23 +22,35 @@ class DatabaseHelper {
     String path = join(await getDatabasesPath(), 'tarefas.db');
     return await openDatabase(
       path,
-      version: 1,
+      version: 2, // Versão incrementada para suportar novos campos
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade, // Adicionado método de upgrade
     );
   }
 
   Future<void> _onCreate(Database db, int version) async {
     await db.execute(
-      '''
+        '''
       CREATE TABLE tarefas(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         titulo TEXT,
         descricao TEXT,
         concluida INTEGER,
-        dataCriacao TEXT
+        dataCriacao TEXT,
+        categoria TEXT,    -- Novo campo
+        prioridade INTEGER -- Novo campo
       )
       '''
     );
+  }
+
+  // Método para lidar com upgrades de banco de dados
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      // Adiciona as novas colunas se a versão antiga for menor que 2
+      await db.execute('ALTER TABLE tarefas ADD COLUMN categoria TEXT;');
+      await db.execute('ALTER TABLE tarefas ADD COLUMN prioridade INTEGER;');
+    }
   }
 
   Future<int> insertTarefa(Tarefa tarefa) async {
@@ -73,5 +85,4 @@ class DatabaseHelper {
     );
   }
 }
-
 
